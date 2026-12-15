@@ -23,6 +23,7 @@ export type Database = {
           interested_field: string
           year: string
         }
+        ComputedFields: never
         Insert: {
           branch?: string
           college_name?: string
