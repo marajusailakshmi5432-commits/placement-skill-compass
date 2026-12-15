@@ -2,6 +2,9 @@ import type { Skill } from "./skillpulse";
 import { generateSkills } from "./skill-generator";
 import { normalizeText, slugify } from "./role-text";
 
+type SkillSource = "College" | "Industry";
+type PlacementSkill = Skill & { source: SkillSource };
+
 export function collegeTopics(title: string): string[] {
   const n = normalizeText(title);
   if (/data analyst|bi analyst|business intelligence/.test(n)) return ["Statistics", "Excel Basics", "DBMS", "Mathematics"];
@@ -18,19 +21,22 @@ export function collegeTopics(title: string): string[] {
   return ["Programming Basics", "Mathematics", "DBMS", "Computer Networks"];
 }
 
-export function placementSkills(title: string, id: string, legacy: Skill[] = [], short = false, hint = ""): Skill[] {
+export function placementSkills(title: string, id: string, legacy: Skill[] = [], short = false, hint = ""): PlacementSkill[] {
   const generated = generateSkills(title, hint);
   const original = legacy.length ? legacy : generated;
-  const out: Skill[] = [];
+  const out: PlacementSkill[] = [];
   const used = new Set<string>();
-  const add = (skill: Skill) => { const key = normalizeText(skill.name); if (!used.has(key)) { used.add(key); out.push(skill); } };
-  const make = (name: string, category: Skill['category'], source: "College" | "Industry"): Skill => ({ id: `${id}-${category}-${slugify(name)}`, name, category, source, tip: source === "College" ? `Revise ${name} from your college notes and solve five example questions.` : `Learn ${name}, practice it with a small exercise and document your result.` });
+  const add = (skill: PlacementSkill) => { const key = normalizeText(skill.name); if (!used.has(key)) { used.add(key); out.push(skill); } };
+  const make = (name: string, category: Skill["category"], source: SkillSource): PlacementSkill => ({ id: `${id}-${category}-${slugify(name)}`, name, category, source, tip: source === "College" ? `Revise ${name} from your college notes and solve five example questions.` : `Learn ${name}, practice it with a small exercise and document your result.` });
   if (legacy.length) {
     const academic = original.filter((s) => s.category === "technical").slice(0, 4);
-    for (const s of original) add({ ...s, category: academic.some((a) => a.id === s.id) ? "college" : s.category === "tools" ? "technical" : s.category, scoreCategory: s.category, source: academic.some((a) => a.id === s.id) ? "College" : "Industry" });
+    for (const s of original) {
+      const isAcademic = academic.some((a) => a.id === s.id);
+      add({ ...s, category: isAcademic ? "fundamentals" : s.category, source: isAcademic ? "College" : "Industry" });
+    }
   } else {
-    for (const topic of collegeTopics(title).slice(0, short ? 2 : 4)) add(make(topic, "college", "College"));
-    for (const skill of generated.filter((s) => s.category === "technical").slice(0, short ? 3 : 5)) add({ ...skill, category: "technical", source: "Industry" });
+    for (const topic of collegeTopics(title).slice(0, short ? 2 : 4)) add(make(topic, "fundamentals", "College"));
+    for (const skill of generated.filter((s) => s.category === "technical").slice(0, short ? 3 : 5)) add({ ...skill, source: "Industry" });
     if (!short) for (const name of ["Practical Project Development", "Quality Checks & Documentation", `${title} Workflows`]) {
       if (out.filter((s) => s.category === "technical").length >= 5) break;
       add(make(name, "technical", "Industry"));
@@ -51,8 +57,8 @@ export function placementSkills(title: string, id: string, legacy: Skill[] = [],
   return out;
 }
 
-export function skillLearning(skill: Skill, roleTitle: string) {
-  const source = skill.source ?? (skill.category === "college" || skill.category === "fundamentals" ? "College" : "Industry");
+export function skillLearning(skill: Skill & { source?: SkillSource }, roleTitle: string) {
+  const source = skill.source ?? (skill.category === "fundamentals" ? "College" : "Industry");
   const topic = skill.name;
   return {
     source,
