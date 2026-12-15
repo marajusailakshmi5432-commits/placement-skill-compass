@@ -11,7 +11,6 @@ import { SkillChecklist } from "@/components/skillpulse/SkillChecklist";
 import { ActionRoadmap } from "@/components/skillpulse/ActionRoadmap";
 import { CustomRoleForm } from "@/components/skillpulse/CustomRoleForm";
 import { FourWeekRoadmap } from "@/components/skillpulse/FourWeekRoadmap";
-import { ResumeChecker } from "@/components/skillpulse/ResumeChecker";
 import {
   CATEGORY_LABELS,
   CATEGORY_SHORT_LABELS,
@@ -37,16 +36,17 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SkillPulse V3 — Placement Readiness & Resume Checker" },
+      { title: "SkillPulse V3 — Placement Readiness & Skill Roadmap" },
       {
         name: "description",
         content:
-          "Check placement readiness, save custom roles, follow a four-week study plan and compare resume skills with your target role.",
+          "Track placement skills, measure readiness and follow a four-week study plan for your target role.",
       },
-      { property: "og:title", content: "SkillPulse V3 — Placement Readiness & Resume Checker" },
+      { property: "og:title", content: "SkillPulse V3 — Placement Readiness & Skill Roadmap" },
       {
         property: "og:description",
-        content: "Find skill gaps, build custom roles and follow a four-week placement roadmap with SkillPulse.",
+        content:
+          "Track skill gaps, build custom roles and follow a four-week placement roadmap with SkillPulse.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -310,7 +310,6 @@ function Index() {
           </section>
 
           <FourWeekRoadmap weeks={weeks} roleTitle={role.title} />
-          <ResumeChecker skills={role.skills} roleTitle={role.title} />
 
           <footer className="mt-10 text-center text-xs text-muted-foreground">
             {storageError ? "Browser storage is unavailable. Copy or print your summary to keep it." : "SkillPulse V3 · Your roles and progress are saved on this device."}

@@ -251,22 +251,6 @@ export function buildFourWeekPlan(role: { title: string; skills: Skill[] }, trac
   ];
 }
 
-/** Whole-token matching with common skill aliases; never upload the pasted text. */
-export function checkResume(skills: Skill[], text: string): { matched: Skill[]; missing: Skill[] } {
-  const normalized = ` ${normalizeText(text)} `;
-  const aliases: Record<string, string[]> = {
-    "data structures": ["dsa"], "oop": ["object oriented programming"], "communication": ["communicating"],
-    "cybersecurity": ["cyber security"], "javascript": ["js"], "typescript": ["ts"], "cpp": ["c plus plus"],
-  };
-  const matches = (skill: Skill) => {
-    const name = normalizeText(skill.name);
-    const phrases = [name, ...skill.name.split(/[&/(),]/).map(normalizeText)].filter((p) => p.length >= 2);
-    for (const [key, values] of Object.entries(aliases)) if (` ${name} `.includes(` ${key} `)) phrases.push(...values);
-    return phrases.some((phrase) => normalized.includes(` ${phrase} `));
-  };
-  return { matched: skills.filter(matches), missing: skills.filter((s) => !matches(s)) };
-}
-
 export type Status = "needs-prep" | "getting-close" | "placement-ready";
 
 export const STATUS_LABELS: Record<Status, string> = {

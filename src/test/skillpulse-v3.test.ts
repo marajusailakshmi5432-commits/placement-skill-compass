@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ROLE_CATALOG, searchRoles } from "@/lib/role-catalog";
-import { buildFourWeekPlan, checkResume, computeScore, createCustomRole, getRole, parseSavedRoles, resolveRole, type Skill } from "@/lib/skillpulse";
+import { buildFourWeekPlan, computeScore, createCustomRole, getRole, parseSavedRoles, resolveRole, type Skill } from "@/lib/skillpulse";
 
 describe("SkillPulse V3", () => {
   it("keeps at least 20 roles and finds the requested searches", () => {
@@ -50,15 +50,5 @@ describe("SkillPulse V3", () => {
       expect(plan.map((w) => w.title)).toEqual(["Learn Basics", "Practice", "Mini Project", "Interview Prep"]);
     }
     expect(buildFourWeekPlan(getRole("data-analyst"), "service")).not.toEqual(buildFourWeekPlan(getRole("software-developer"), "service"));
-  });
-
-  it("matches resume skills with token boundaries and lists all gaps", () => {
-    const role = createCustomRole("Python Developer", ["Python", "SQL", "Git", "Excel", "Communication"]);
-    if (!role) throw new Error("Custom role not created");
-    const result = checkResume(role.skills, "PYTHON, SQL and Git. Excellent communicator.");
-    expect(result.matched.map((s) => s.name)).toEqual(["Python", "SQL", "Git"]);
-    expect(result.missing.map((s) => s.name)).toEqual(["Excel", "Communication"]);
-    expect(checkResume(role.skills, "").matched).toHaveLength(0);
-    expect(checkResume(role.skills, "Python SQL Git Excel Communication").missing).toHaveLength(0);
   });
 });
